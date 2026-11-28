@@ -225,38 +225,32 @@ button {
         <strong id="lowScenario">–</strong>
         <span class="small" id="lowRate">–</span>
       </div>
-
       <div class="scenario" data-scenario="base">
         <span class="small">Nuvarande avkastning</span>
         <strong id="baseScenario">–</strong>
         <span class="small" id="baseRate">–</span>
       </div>
-
       <div class="scenario" data-scenario="high">
         <span class="small">Högre avkastning</span>
         <strong id="highScenario">–</strong>
         <span class="small" id="highRate">–</span>
       </div>
-
       <div class="scenario" data-scenario="save1">
         <span class="small">1 000 kr extra/mån</span>
         <strong id="save1Scenario">–</strong>
         <span class="small">Ökat sparande</span>
       </div>
-
       <div class="scenario" data-scenario="save25">
         <span class="small">2 500 kr extra/mån</span>
         <strong id="save25Scenario">–</strong>
         <span class="small">Ökat sparande</span>
       </div>
-
       <div class="scenario" data-scenario="save5">
         <span class="small">5 000 kr extra/mån</span>
         <strong id="save5Scenario">–</strong>
         <span class="small">Ökat sparande</span>
       </div>
     </div>
-
     <div class="info-box" id="scenarioInfo">
       <button class="close-info" onclick="closeInfo('scenarioInfo')">×</button>
       <strong id="scenarioTitle"></strong>
@@ -635,13 +629,11 @@ function updateTable(data, v, fireMonth) {
 
     const year = d.month / 12;
 
-    // Visa de första tio åren, sedan vart femte år.
     if (year !== 0 && year > 10 && year % 5 !== 0) return;
 
     rows.push({ ...d, isFire: false });
   });
 
-  // Lägg till en separat rad vid exakt FIRE-månad.
   if (fireMonth !== null) {
     const fireData = data[fireMonth];
 
@@ -728,19 +720,33 @@ const explanations = {
   }
 };
 
+// RESULTATPANELER: öppna, byt eller stäng med samma knapptryckning.
 document.querySelectorAll(".result").forEach(card => {
   card.addEventListener("click", () => {
     const key = card.dataset.info;
     const info = explanations[key];
     if (!info) return;
 
+    const panel = document.getElementById("resultInfo");
+
+    if (
+      panel.classList.contains("visible") &&
+      panel.dataset.activeInfo === key
+    ) {
+      panel.classList.remove("visible");
+      panel.dataset.activeInfo = "";
+      return;
+    }
+
     document.getElementById("infoTitle").textContent = info.title;
     document.getElementById("infoText").textContent = info.text();
-    document.getElementById("resultInfo").classList.add("visible");
+
+    panel.dataset.activeInfo = key;
+    panel.classList.add("visible");
   });
 });
 
-// Förklaringar till samtliga scenarier
+// SCENARIER: öppna, byt eller stäng med samma knapptryckning.
 document.querySelectorAll(".scenario").forEach(card => {
   card.addEventListener("click", () => {
     const type = card.dataset.scenario;
@@ -793,6 +799,17 @@ document.querySelectorAll(".scenario").forEach(card => {
         " %. Månadssparande: " + money(saving) + ". ";
     }
 
+    const panel = document.getElementById("scenarioInfo");
+
+    if (
+      panel.classList.contains("visible") &&
+      panel.dataset.activeScenario === type
+    ) {
+      panel.classList.remove("visible");
+      panel.dataset.activeScenario = "";
+      return;
+    }
+
     document.getElementById("scenarioTitle").textContent = title;
     document.getElementById("scenarioText").textContent =
       assumptions +
@@ -800,12 +817,16 @@ document.querySelectorAll(".scenario").forEach(card => {
       fireText +
       " Jämför med grundscenariot för att se hur stor skillnaden blir.";
 
-    document.getElementById("scenarioInfo").classList.add("visible");
+    panel.dataset.activeScenario = type;
+    panel.classList.add("visible");
   });
 });
 
 function closeInfo(id) {
-  document.getElementById(id).classList.remove("visible");
+  const panel = document.getElementById(id);
+  panel.classList.remove("visible");
+  panel.dataset.activeInfo = "";
+  panel.dataset.activeScenario = "";
 }
 
 // Formatera belopp med svenska tusentalsmellanrum.

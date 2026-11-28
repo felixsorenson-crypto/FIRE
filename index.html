@@ -441,10 +441,11 @@ function calculate() {
     document.getElementById("fireAge").textContent = "–";
     document.getElementById("fireCapital").textContent = "–";
     document.getElementById("monthlyWithdrawal").textContent = "–";
-    document.getElementById("status").textContent =
-      "Du når inte FIRE innan 65 års ålder.";
+document.getElementById("status").textContent =
+  "Du når inte FIRE innan 65 års ålder.";
+}
 
-  const low = simulate(v, v.annualReturn - 0.02);
+const low = simulate(v, v.annualReturn - 0.02);
   const high = simulate(v, v.annualReturn + 0.03);
 
   function scenarioText(s) {

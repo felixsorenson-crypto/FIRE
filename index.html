@@ -350,7 +350,7 @@ function simulate(v, annualReturn = v.annualReturn) {
       : Infinity
   }];
 
-  const maxMonths = 100 * 12;
+  const maxMonths = Math.max(0, (65 - v.age) * 12);
 
   for (let month = 1; month <= maxMonths; month++) {
     capital = capital * (1 + monthlyRate) + v.saving;
@@ -442,8 +442,7 @@ function calculate() {
     document.getElementById("fireCapital").textContent = "–";
     document.getElementById("monthlyWithdrawal").textContent = "–";
     document.getElementById("status").textContent =
-      "Du når inte FIRE inom den simulerade perioden på 100 år.";
-  }
+      "Du når inte FIRE innan 65 års ålder.";
 
   const low = simulate(v, v.annualReturn - 0.02);
   const high = simulate(v, v.annualReturn + 0.03);

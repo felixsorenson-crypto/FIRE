@@ -41,33 +41,73 @@ h2 { font-size:16px; margin:0 0 13px; }
 .field input:focus { outline:2px solid var(--accent); }
 .unit { color:var(--muted); font-size:11px; margin-top:4px; }
 .results {
-  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
 }
 .result {
   background:var(--input); border-radius:10px; padding:12px;
-  min-width:0;
+  min-width:0; cursor:pointer;
+  border:1px solid transparent;
+  transition:border-color .15s;
 }
+.result:hover, .scenario:hover { border-color:var(--accent); }
 .result .label { color:var(--muted); font-size:11px; margin-bottom:7px; }
-.result .value { font-size:clamp(17px,3vw,23px); font-weight:700; overflow-wrap:anywhere; }
+.result .value {
+  font-size:clamp(17px,3vw,23px);
+  font-weight:700; overflow-wrap:anywhere;
+}
 .green { color:var(--accent); }
 .small { color:var(--muted); font-size:12px; line-height:1.5; }
 .chart-wrap { height:290px; }
 table { width:100%; border-collapse:collapse; font-size:12px; }
-th,td { padding:9px 7px; text-align:right; border-bottom:1px solid var(--border); white-space:nowrap; }
+th,td {
+  padding:9px 7px; text-align:right;
+  border-bottom:1px solid var(--border); white-space:nowrap;
+}
 th:first-child,td:first-child { text-align:left; }
 th { color:var(--muted); font-weight:600; }
 .table-wrap { overflow-x:auto; }
 .scenarios {
   display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;
 }
-.scenario { background:var(--input); border-radius:9px; padding:11px; }
+.scenario {
+  background:var(--input); border-radius:9px; padding:11px;
+  cursor:pointer; border:1px solid transparent;
+}
 .scenario strong { display:block; font-size:17px; margin-top:6px; }
 button {
   background:var(--accent); color:#102019; border:0;
   border-radius:8px; padding:9px 13px; font-weight:700;
   cursor:pointer;
 }
+.reset-wrap {
+  display:flex;
+  justify-content:center;
+  margin-top:15px;
+}
 .footer { color:var(--muted); font-size:11px; margin:12px 2px; }
+
+/* Förklaringsruta */
+.info-box {
+  display:none;
+  background:#202e3d;
+  border:1px solid var(--accent);
+  border-radius:10px;
+  padding:14px;
+  margin-top:12px;
+  line-height:1.6;
+}
+.info-box.visible { display:block; }
+.info-box strong { color:var(--accent); }
+.info-box .close-info {
+  float:right;
+  background:transparent;
+  color:var(--muted);
+  padding:0 4px;
+  font-size:18px;
+}
+
 @media(max-width:650px) {
   body { padding:10px; }
   .input-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
@@ -132,37 +172,43 @@ button {
         <div class="unit">Ålder då du vill vara FIRE</div>
       </div>
     </div>
-    <p class="footer">Värdena sparas automatiskt i den här webbläsaren.</p>
-    <button id="reset">Återställ standardvärden</button>
+    <div class="reset-wrap">
+      <button id="reset">Återställ standardvärden</button>
+    </div>
   </section>
 
   <section class="panel">
     <h2>Resultat</h2>
     <div class="results">
-      <div class="result">
+      <div class="result" data-info="fireYears">
         <div class="label">FIRE om</div>
         <div class="value green" id="fireYears">–</div>
       </div>
-      <div class="result">
+      <div class="result" data-info="fireAge">
         <div class="label">Ålder vid FIRE</div>
         <div class="value" id="fireAge">–</div>
       </div>
-      <div class="result">
+      <div class="result" data-info="fireCapital">
         <div class="label">Kapital vid FIRE</div>
         <div class="value" id="fireCapital">–</div>
       </div>
-      <div class="result">
+      <div class="result" data-info="targetCapital">
         <div class="label">FIRE-mål i dagens pengar</div>
         <div class="value" id="targetCapital">–</div>
       </div>
-      <div class="result">
+      <div class="result" data-info="monthlyWithdrawal">
         <div class="label">Månadsuttag vid FIRE</div>
         <div class="value" id="monthlyWithdrawal">–</div>
       </div>
-      <div class="result">
+      <div class="result" data-info="capitalAtTarget">
         <div class="label">Kapital om målåldern</div>
         <div class="value" id="capitalAtTarget">–</div>
       </div>
+    </div>
+    <div class="info-box" id="resultInfo">
+      <button class="close-info" onclick="closeInfo('resultInfo')">×</button>
+      <strong id="infoTitle"></strong>
+      <p id="infoText" style="margin-bottom:0"></p>
     </div>
     <p class="small" id="status" style="margin-bottom:0"></p>
   </section>
@@ -175,21 +221,26 @@ button {
   <section class="panel">
     <h2>Olika avkastningsscenarier</h2>
     <div class="scenarios">
-      <div class="scenario">
+      <div class="scenario" data-scenario="low">
         <span class="small">Lägre avkastning</span>
         <strong id="lowScenario">–</strong>
-        <span class="small">5 procentenheter lägre? Nej, 2 procentenheter lägre</span>
+        <span class="small">2 procentenheter lägre</span>
       </div>
-      <div class="scenario">
+      <div class="scenario" data-scenario="base">
         <span class="small">Grundscenario</span>
         <strong id="baseScenario">–</strong>
         <span class="small">Din angivna avkastning</span>
       </div>
-      <div class="scenario">
+      <div class="scenario" data-scenario="high">
         <span class="small">Högre avkastning</span>
         <strong id="highScenario">–</strong>
         <span class="small">3 procentenheter högre</span>
       </div>
+    </div>
+    <div class="info-box" id="scenarioInfo">
+      <button class="close-info" onclick="closeInfo('scenarioInfo')">×</button>
+      <strong id="scenarioTitle"></strong>
+      <p id="scenarioText" style="margin-bottom:0"></p>
     </div>
   </section>
 
@@ -284,17 +335,19 @@ function getValues() {
 function simulate(v, annualReturn = v.annualReturn) {
   const monthlyRate = Math.pow(1 + annualReturn, 1 / 12) - 1;
   const monthlyInflation = Math.pow(1 + v.inflation, 1 / 12);
-  const targetRate = v.withdrawal;
 
   let capital = v.capital;
   let inflationFactor = 1;
   let fireMonth = null;
   let fireCapital = null;
+
   const data = [{
     month: 0,
-    capital: capital,
+    capital,
     realCapital: capital,
-    target: targetRate > 0 ? v.income * 12 / targetRate : Infinity
+    target: v.withdrawal > 0
+      ? v.income * 12 / v.withdrawal
+      : Infinity
   }];
 
   const maxMonths = 100 * 12;
@@ -303,8 +356,8 @@ function simulate(v, annualReturn = v.annualReturn) {
     capital = capital * (1 + monthlyRate) + v.saving;
     inflationFactor *= monthlyInflation;
 
-    const target = targetRate > 0
-      ? (v.income * 12 * inflationFactor) / targetRate
+    const target = v.withdrawal > 0
+      ? (v.income * 12 * inflationFactor) / v.withdrawal
       : Infinity;
 
     if (fireMonth === null && capital >= target) {
@@ -317,7 +370,7 @@ function simulate(v, annualReturn = v.annualReturn) {
         month,
         capital,
         realCapital: capital / inflationFactor,
-        target: target
+        target
       });
     }
   }
@@ -326,6 +379,8 @@ function simulate(v, annualReturn = v.annualReturn) {
 }
 
 let chart;
+let latestValues;
+let latestResults;
 
 function calculate() {
   const v = getValues();
@@ -333,18 +388,24 @@ function calculate() {
   if (
     !Number.isFinite(v.annualReturn) ||
     !Number.isFinite(v.inflation) ||
+    !Number.isFinite(v.withdrawal) ||
     v.annualReturn <= -1 ||
     v.inflation <= -1 ||
     v.withdrawal <= 0 ||
     v.age < 0 ||
-    v.targetAge < 0
+    v.targetAge < 0 ||
+    v.age > 120 ||
+    v.targetAge > 120
   ) {
     document.getElementById("status").textContent =
       "Kontrollera värdena. Avkastning och inflation måste vara högre än -100 %, och uttagsnivån måste vara över 0 %.";
     return;
   }
 
+  latestValues = v;
   const result = simulate(v);
+  latestResults = result;
+
   const targetCapitalToday = v.income * 12 / v.withdrawal;
   const targetMonths = Math.max(0, Math.round((v.targetAge - v.age) * 12));
   const targetIndex = Math.min(
@@ -397,14 +458,15 @@ function calculate() {
   document.getElementById("baseScenario").textContent = scenarioText(result);
   document.getElementById("highScenario").textContent = scenarioText(high);
 
+  latestResults = { ...result, low, high };
+
   updateChart(result.data);
   updateTable(result.data, v);
 }
 
 function updateChart(data) {
-  const labels = data.map(d => formatNumber(
-    getValues().age + d.month / 12, 0
-  ));
+  const v = latestValues;
+  const labels = data.map(d => formatNumber(v.age + d.month / 12, 0));
 
   const datasets = [
     {
@@ -470,12 +532,15 @@ function updateTable(data, v) {
   tbody.innerHTML = "";
 
   data.forEach(d => {
-    if (d.month % 12 !== 0) return;
+    const year = d.month / 12;
+
+    // Visa de första tio åren, sedan vart femte år.
+    if (year !== 0 && year > 10 && year % 5 !== 0) return;
 
     const tr = document.createElement("tr");
     const cells = [
-      formatNumber(v.age + d.month / 12, 0),
-      formatNumber(d.month / 12, 0),
+      formatNumber(v.age + year, 0),
+      formatNumber(year, 0),
       money(d.capital),
       money(d.realCapital),
       money(d.target)
@@ -489,6 +554,112 @@ function updateTable(data, v) {
 
     tbody.appendChild(tr);
   });
+}
+
+// Resultatförklaringar
+const explanations = {
+  fireYears: {
+    title: "FIRE om",
+    text: () => {
+      if (latestResults.fireMonth === null)
+        return "Du når inte FIRE inom simuleringens 100 år. Kalkylen jämför ditt kapital varje månad med det kapital som krävs för att finansiera din önskade inkomst.";
+      return "Antalet år tills ditt kapital når FIRE-målet. Beräkningen görs månadsvis och inkluderar avkastning, månadssparande och inflation. Resultatet är " +
+        formatNumber(latestResults.fireMonth / 12, 1) + " år.";
+    }
+  },
+  fireAge: {
+    title: "Ålder vid FIRE",
+    text: () => "Din nuvarande ålder plus tiden tills FIRE uppnås. " +
+      formatNumber(latestValues.age, 0) + " år + " +
+      formatNumber(latestResults.fireMonth / 12, 1) +
+      " år = " +
+      formatNumber(latestValues.age + latestResults.fireMonth / 12, 1) +
+      " år."
+  },
+  fireCapital: {
+    title: "Kapital vid FIRE",
+    text: () => "Det beräknade kapitalet den månad du först når FIRE-målet. Kapitalet växer genom ränta på ränta och ditt månatliga sparande. Beloppet inkluderar inte skatt eller avgifter."
+  },
+  targetCapital: {
+    title: "FIRE-mål i dagens pengar",
+    text: () => "Det kapital som behövs för att finansiera din önskade månadsinkomst med den valda uttagsnivån. Formeln är: månadsinkomst × 12 ÷ uttagsnivå. " +
+      money(latestValues.income) + " × 12 ÷ " +
+      formatNumber(latestValues.withdrawal * 100, 1) + " % = " +
+      money(latestValues.income * 12 / latestValues.withdrawal) +
+      ". Detta är målet i dagens penningvärde, innan framtida inflation räknas in."
+  },
+  monthlyWithdrawal: {
+    title: "Månadsuttag vid FIRE",
+    text: () => "Det beräknade månadsuttaget om du tar ut den valda procentandelen av ditt kapital per år. Formeln är: kapital vid FIRE × uttagsnivå ÷ 12. Det är ett nominellt belopp vid tidpunkten för FIRE."
+  },
+  capitalAtTarget: {
+    title: "Kapital om målåldern",
+    text: () => {
+      const years = Math.max(0, latestValues.targetAge - latestValues.age);
+      return "Det beräknade kapitalet när du når din angivna målålder. Startkapitalet växer med den angivna årliga avkastningen och du lägger till månadssparandet. " +
+        "Tidsperiod: " + formatNumber(years, 0) +
+        " år. Beloppet är nominellt, alltså inte justerat för inflation.";
+    }
+  }
+};
+
+document.querySelectorAll(".result").forEach(card => {
+  card.addEventListener("click", () => {
+    const key = card.dataset.info;
+    const info = explanations[key];
+    if (!info) return;
+
+    document.getElementById("infoTitle").textContent = info.title;
+    document.getElementById("infoText").textContent = info.text();
+    document.getElementById("resultInfo").classList.add("visible");
+  });
+});
+
+// Förklaringar till avkastningsscenarier
+document.querySelectorAll(".scenario").forEach(card => {
+  card.addEventListener("click", () => {
+    const type = card.dataset.scenario;
+    const v = latestValues;
+    let rate, title, result;
+
+    if (type === "low") {
+      rate = v.annualReturn - 0.02;
+      title = "Lägre avkastning";
+      result = latestResults.low;
+    } else if (type === "high") {
+      rate = v.annualReturn + 0.03;
+      title = "Högre avkastning";
+      result = latestResults.high;
+    } else {
+      rate = v.annualReturn;
+      title = "Grundscenario";
+      result = latestResults;
+    }
+
+    const fireText = result.fireMonth === null
+      ? "FIRE uppnås inte inom 100 år."
+      : "FIRE uppnås efter cirka " +
+        formatNumber(result.fireMonth / 12, 1) + " år.";
+
+    document.getElementById("scenarioTitle").textContent = title;
+    document.getElementById("scenarioText").textContent =
+      "I detta scenario antas en årlig avkastning på " +
+      formatNumber(rate * 100, 1) + " %. " +
+      (type === "low"
+        ? "Det är 2 procentenheter lägre än din angivna avkastning. "
+        : type === "high"
+          ? "Det är 3 procentenheter högre än din angivna avkastning. "
+          : "Det är din angivna avkastning. ") +
+      "Övriga antaganden, såsom månadssparande, inflation och uttagsnivå, är oförändrade. " +
+      fireText +
+      " Skillnaden visar hur känslig din FIRE-tidpunkt är för avkastningen.";
+
+    document.getElementById("scenarioInfo").classList.add("visible");
+  });
+});
+
+function closeInfo(id) {
+  document.getElementById(id).classList.remove("visible");
 }
 
 // Formatera belopp med svenska tusentalsmellanrum.
@@ -520,9 +691,17 @@ ids.filter(id => !["capital", "saving", "income"].includes(id))
 
 document.getElementById("reset").addEventListener("click", () => {
   ids.forEach(id => {
-    document.getElementById(id).value = defaults[id];
+    const input = document.getElementById(id);
+    input.value = defaults[id];
+
+    if (input.classList.contains("money")) {
+      input.value = formatNumber(parseMoney(defaults[id]));
+    }
   });
+
   saveSettings();
+  closeInfo("resultInfo");
+  closeInfo("scenarioInfo");
   calculate();
 });
 

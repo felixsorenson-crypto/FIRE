@@ -68,7 +68,7 @@ th:first-child,td:first-child { text-align:left; }
 th { color:var(--muted); font-weight:600; }
 .table-wrap { overflow-x:auto; }
 .scenarios {
-  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px;
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;
 }
 .scenario {
   background:var(--input); border-radius:9px; padding:11px;
@@ -105,7 +105,7 @@ button {
 }
 .fire-row td { border-bottom-color:var(--fire); }
 @media(max-width:750px) {
-  .scenarios { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .scenarios { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media(max-width:650px) {
   body { padding:10px; }
@@ -114,9 +114,6 @@ button {
   .scenario { padding:9px 7px; }
   .scenario strong { font-size:14px; }
   .chart-wrap { height:240px; }
-}
-@media(max-width:380px) {
-  .scenarios { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 </style>
 </head>
@@ -244,6 +241,11 @@ button {
         <strong id="save2Scenario">–</strong>
         <span class="small">Ökat månadssparande</span>
       </div>
+      <div class="scenario" data-scenario="save5">
+        <span class="small">5 000 kr mer sparande/mån</span>
+        <strong id="save5Scenario">–</strong>
+        <span class="small">Ökat månadssparande</span>
+      </div>
     </div>
     <div class="info-box" id="scenarioInfo">
       <button class="close-info" onclick="closeInfo('scenarioInfo')">×</button>
@@ -268,7 +270,7 @@ button {
         <tbody id="yearTable"></tbody>
       </table>
     </div>
-    <p class="small">FIRE-raden visar värdena vid den exakta månaden då du når FIRE-målet.</p>
+    <p class="small">Den markerade raden visar värdena vid den exakta månaden då du når FIRE-målet.</p>
   </section>
 
   <p class="footer">
@@ -375,7 +377,6 @@ function simulate(v, annualReturn = v.annualReturn, saving = v.saving) {
       fireCapital = capital;
     }
 
-    // Spara varje månad så att grafen och FIRE-markeringen blir exakta.
     data.push({
       month,
       capital,
@@ -420,8 +421,9 @@ function calculate() {
   const high = simulate(v, v.annualReturn + 0.02);
   const save1 = simulate(v, v.annualReturn, v.saving + 1000);
   const save2 = simulate(v, v.annualReturn, v.saving + 2000);
+  const save5 = simulate(v, v.annualReturn, v.saving + 5000);
 
-  latestResults = { ...result, low, high, save1, save2 };
+  latestResults = { ...result, low, high, save1, save2, save5 };
 
   const targetCapitalToday = v.income * 12 / v.withdrawal;
 
@@ -473,6 +475,7 @@ function calculate() {
   document.getElementById("highScenario").textContent = scenarioText(high);
   document.getElementById("save1Scenario").textContent = scenarioText(save1);
   document.getElementById("save2Scenario").textContent = scenarioText(save2);
+  document.getElementById("save5Scenario").textContent = scenarioText(save5);
 
   document.getElementById("lowRate").textContent =
     formatNumber((v.annualReturn - 0.02) * 100, 1) + " % avkastning";
@@ -647,8 +650,8 @@ function updateTable(data, v, fireMonth) {
     if (d.isFire) tr.className = "fire-row";
 
     const cells = [
-      formatNumber(v.age + year, 2) + (d.isFire ? " FIRE" : ""),
-      formatNumber(year, 2),
+      formatNumber(v.age + year, 0),
+      formatNumber(year, 0),
       money(d.capital),
       money(d.realCapital),
       money(d.target)
@@ -707,7 +710,6 @@ const explanations = {
   capitalAtTarget: {
     title: "Kapital vid målåldern",
     text: () => {
-      const years = Math.max(0, latestValues.targetAge - latestValues.age);
       const actualAge = Math.min(latestValues.targetAge, 65);
       return "Det beräknade kapitalet vid målåldern, eller vid 65 år om målåldern ligger senare. Startkapitalet växer med den angivna årliga avkastningen och du lägger till månadssparandet. Tidsperiod: " +
         formatNumber(Math.max(0, actualAge - latestValues.age), 1) +
@@ -754,6 +756,10 @@ document.querySelectorAll(".scenario").forEach(card => {
       saving += 2000;
       title = "2 000 kr mer i månadssparande";
       result = latestResults.save2;
+    } else if (type === "save5") {
+      saving += 5000;
+      title = "5 000 kr mer i månadssparande";
+      result = latestResults.save5;
     } else {
       title = "Grundscenario";
       result = latestResults;

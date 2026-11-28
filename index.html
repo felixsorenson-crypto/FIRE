@@ -67,8 +67,12 @@ th,td {
 th:first-child,td:first-child { text-align:left; }
 th { color:var(--muted); font-weight:600; }
 .table-wrap { overflow-x:auto; }
+
 .scenarios {
-  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-rows:repeat(2,1fr);
+  gap:8px;
 }
 .scenario {
   background:var(--input); border-radius:9px; padding:11px;
@@ -79,6 +83,7 @@ th { color:var(--muted); font-weight:600; }
   overflow-wrap:anywhere;
 }
 .scenario .small { font-size:11px; }
+
 button {
   background:var(--accent); color:#102019; border:0;
   border-radius:8px; padding:9px 13px; font-weight:700;
@@ -104,15 +109,14 @@ button {
   color:var(--fire); font-weight:700;
 }
 .fire-row td { border-bottom-color:var(--fire); }
-@media(max-width:750px) {
-  .scenarios { grid-template-columns:repeat(2,minmax(0,1fr)); }
-}
+
 @media(max-width:650px) {
   body { padding:10px; }
   .input-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
   .results { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .scenario { padding:9px 7px; }
   .scenario strong { font-size:14px; }
+  .scenario .small { font-size:10px; }
   .chart-wrap { height:240px; }
 }
 </style>
@@ -217,36 +221,42 @@ button {
     <h2>Olika scenarier</h2>
     <div class="scenarios">
       <div class="scenario" data-scenario="low">
-        <span class="small">Avkastning −2 procentenheter</span>
+        <span class="small">Lägre avkastning</span>
         <strong id="lowScenario">–</strong>
         <span class="small" id="lowRate">–</span>
       </div>
+
       <div class="scenario" data-scenario="base">
-        <span class="small">Grundscenario</span>
+        <span class="small">Nuvarande avkastning</span>
         <strong id="baseScenario">–</strong>
         <span class="small" id="baseRate">–</span>
       </div>
+
       <div class="scenario" data-scenario="high">
-        <span class="small">Avkastning +2 procentenheter</span>
+        <span class="small">Högre avkastning</span>
         <strong id="highScenario">–</strong>
         <span class="small" id="highRate">–</span>
       </div>
+
       <div class="scenario" data-scenario="save1">
-        <span class="small">1 000 kr mer sparande/mån</span>
+        <span class="small">1 000 kr extra/mån</span>
         <strong id="save1Scenario">–</strong>
-        <span class="small">Ökat månadssparande</span>
+        <span class="small">Ökat sparande</span>
       </div>
-      <div class="scenario" data-scenario="save2">
-        <span class="small">2 000 kr mer sparande/mån</span>
-        <strong id="save2Scenario">–</strong>
-        <span class="small">Ökat månadssparande</span>
+
+      <div class="scenario" data-scenario="save25">
+        <span class="small">2 500 kr extra/mån</span>
+        <strong id="save25Scenario">–</strong>
+        <span class="small">Ökat sparande</span>
       </div>
+
       <div class="scenario" data-scenario="save5">
-        <span class="small">5 000 kr mer sparande/mån</span>
+        <span class="small">5 000 kr extra/mån</span>
         <strong id="save5Scenario">–</strong>
-        <span class="small">Ökat månadssparande</span>
+        <span class="small">Ökat sparande</span>
       </div>
     </div>
+
     <div class="info-box" id="scenarioInfo">
       <button class="close-info" onclick="closeInfo('scenarioInfo')">×</button>
       <strong id="scenarioTitle"></strong>
@@ -420,10 +430,10 @@ function calculate() {
   const low = simulate(v, v.annualReturn - 0.02);
   const high = simulate(v, v.annualReturn + 0.02);
   const save1 = simulate(v, v.annualReturn, v.saving + 1000);
-  const save2 = simulate(v, v.annualReturn, v.saving + 2000);
+  const save25 = simulate(v, v.annualReturn, v.saving + 2500);
   const save5 = simulate(v, v.annualReturn, v.saving + 5000);
 
-  latestResults = { ...result, low, high, save1, save2, save5 };
+  latestResults = { ...result, low, high, save1, save25, save5 };
 
   const targetCapitalToday = v.income * 12 / v.withdrawal;
 
@@ -474,7 +484,7 @@ function calculate() {
   document.getElementById("baseScenario").textContent = scenarioText(result);
   document.getElementById("highScenario").textContent = scenarioText(high);
   document.getElementById("save1Scenario").textContent = scenarioText(save1);
-  document.getElementById("save2Scenario").textContent = scenarioText(save2);
+  document.getElementById("save25Scenario").textContent = scenarioText(save25);
   document.getElementById("save5Scenario").textContent = scenarioText(save5);
 
   document.getElementById("lowRate").textContent =
@@ -752,10 +762,10 @@ document.querySelectorAll(".scenario").forEach(card => {
       saving += 1000;
       title = "1 000 kr mer i månadssparande";
       result = latestResults.save1;
-    } else if (type === "save2") {
-      saving += 2000;
-      title = "2 000 kr mer i månadssparande";
-      result = latestResults.save2;
+    } else if (type === "save25") {
+      saving += 2500;
+      title = "2 500 kr mer i månadssparande";
+      result = latestResults.save25;
     } else if (type === "save5") {
       saving += 5000;
       title = "5 000 kr mer i månadssparande";

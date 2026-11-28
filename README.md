@@ -1,1 +1,1 @@
-# FIRE
+https://felixsorenson-crypto.github.io/FIRE/

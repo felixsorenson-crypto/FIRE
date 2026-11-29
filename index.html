@@ -269,12 +269,18 @@ button {
             <th>Kapital</th>
             <th>Kapital idag</th>
             <th>FIRE-mål</th>
+            <th>Årsuttag</th>
+            <th>Månadsuttag</th>
           </tr>
         </thead>
         <tbody id="yearTable"></tbody>
       </table>
     </div>
-    <p class="small">Den markerade raden visar värdena vid den exakta månaden då du når FIRE-målet.</p>
+    <p class="small">
+      Kapital visas i tusental (t). Års- och månadsuttag beräknas utifrån
+      vald uttagsnivå och respektive års kapital.
+      Den markerade raden visar värdena vid den exakta månaden då du når FIRE-målet.
+    </p>
   </section>
 
   <p class="footer">
@@ -635,10 +641,8 @@ function updateTable(data, v, fireMonth) {
   });
 
   if (fireMonth !== null) {
-    const fireData = data[fireMonth];
-
     rows.push({
-      ...fireData,
+      ...data[fireMonth],
       isFire: true
     });
   }
@@ -647,6 +651,8 @@ function updateTable(data, v, fireMonth) {
 
   rows.forEach(d => {
     const year = d.month / 12;
+    const annualWithdrawal = d.capital * v.withdrawal;
+
     const tr = document.createElement("tr");
 
     if (d.isFire) tr.className = "fire-row";
@@ -654,9 +660,11 @@ function updateTable(data, v, fireMonth) {
     const cells = [
       formatNumber(v.age + year, 0),
       formatNumber(year, 0),
-      money(d.capital),
-      money(d.realCapital),
-      money(d.target)
+      formatNumber(d.capital / 1000, 0) + " t",
+      formatNumber(d.realCapital / 1000, 0) + " t",
+      formatNumber(d.target / 1000, 0) + " t",
+      money(annualWithdrawal),
+      money(annualWithdrawal / 12)
     ];
 
     cells.forEach(value => {

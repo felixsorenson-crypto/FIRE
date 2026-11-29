@@ -64,6 +64,11 @@ h2 {
   gap:12px;
 }
 
+.field {
+  min-width:0;
+  max-width:100%;
+}
+
 .field label {
   display:block;
   color:var(--muted);
@@ -73,7 +78,9 @@ h2 {
 }
 
 .field input {
+  display:block;
   width:100%;
+  max-width:100%;
   min-width:0;
   padding:11px 9px;
   border:1px solid var(--border);
@@ -86,6 +93,13 @@ h2 {
 
 .field input:focus {
   outline:2px solid var(--accent);
+}
+
+.field input[type="date"] {
+  min-width:0;
+  width:100%;
+  max-width:100%;
+  display:block;
 }
 
 .unit {
@@ -208,6 +222,24 @@ button {
   cursor:pointer;
 }
 
+button:active {
+  transform:scale(.98);
+}
+
+.secondary-button {
+  background:var(--input);
+  color:var(--text);
+  border:1px solid var(--border);
+}
+
+.delete-button {
+  background:transparent;
+  color:#ff8888;
+  border:1px solid var(--border);
+  padding:5px 8px;
+  font-size:11px;
+}
+
 .reset-wrap {
   display:flex;
   justify-content:center;
@@ -256,6 +288,72 @@ button {
   border-bottom-color:var(--fire);
 }
 
+/* Körjournal */
+.mileage-summary {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  margin:14px 0;
+}
+
+.mileage-stat {
+  background:var(--input);
+  border-radius:9px;
+  padding:12px;
+  min-width:0;
+}
+
+.mileage-stat .stat-label {
+  color:var(--muted);
+  font-size:11px;
+  margin-bottom:6px;
+}
+
+.mileage-stat .stat-value {
+  font-size:clamp(16px,3vw,22px);
+  font-weight:700;
+  overflow-wrap:anywhere;
+}
+
+.mileage-form {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  align-items:end;
+  margin-top:14px;
+}
+
+.mileage-form .field {
+  min-width:0;
+  width:100%;
+}
+
+.mileage-form button {
+  width:100%;
+  min-height:42px;
+}
+
+.mileage-log {
+  margin-top:18px;
+}
+
+.mileage-log table th,
+.mileage-log table td {
+  text-align:left;
+  padding:9px 5px;
+}
+
+.mileage-log table th:last-child,
+.mileage-log table td:last-child {
+  text-align:right;
+}
+
+.empty-log {
+  color:var(--muted);
+  font-size:12px;
+  padding:12px 0;
+}
+
 @media(max-width:650px) {
   body { padding:10px; }
 
@@ -296,6 +394,23 @@ button {
   th,td {
     padding:6px 1px;
     letter-spacing:-0.25px;
+  }
+
+  .mileage-summary {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .mileage-form {
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+
+  .mileage-form button {
+    grid-column:1 / -1;
+  }
+
+  .mileage-log table {
+    font-size:11px;
   }
 }
 </style>
@@ -361,7 +476,70 @@ button {
     </div>
 
     <div class="reset-wrap">
-      <button id="reset">Återställ standardvärden</button>
+      <button id="reset" type="button">Återställ standardvärden</button>
+    </div>
+  </section>
+
+  <!-- Körjournal -->
+  <section class="panel">
+    <h2>Körjournal</h2>
+    <p class="small">
+      Registrera mätarställningen vid inköp och följ sedan bilens körsträcka över tid.
+      Alla värden anges i mil.
+    </p>
+
+    <div class="field">
+      <label for="purchaseDate">Inköpsdatum</label>
+      <input id="purchaseDate" type="date">
+    </div>
+
+    <div class="field" style="margin-top:12px">
+      <label for="purchaseMileage">Mätarställning vid inköp</label>
+      <input id="purchaseMileage" type="number" min="0" step="1" placeholder="Exempelvis 12 500">
+      <div class="unit">Mil</div>
+    </div>
+
+    <div class="reset-wrap">
+      <button id="savePurchase" type="button">Spara inköpsuppgifter</button>
+    </div>
+
+    <div class="mileage-summary">
+      <div class="mileage-stat">
+        <div class="stat-label">Mätarställning vid inköp</div>
+        <div class="stat-value" id="purchaseDisplay">–</div>
+      </div>
+
+      <div class="mileage-stat">
+        <div class="stat-label">Senaste mätarställning</div>
+        <div class="stat-value" id="latestDisplay">–</div>
+      </div>
+
+      <div class="mileage-stat">
+        <div class="stat-label">Körda mil sedan inköp</div>
+        <div class="stat-value green" id="drivenDisplay">–</div>
+      </div>
+    </div>
+
+    <h2 style="margin-top:20px">Ny mätarställning</h2>
+
+    <div class="mileage-form">
+      <div class="field">
+        <label for="readingDate">Datum för avläsning</label>
+        <input id="readingDate" type="date">
+      </div>
+
+      <div class="field">
+        <label for="readingMileage">Mätarställning</label>
+        <input id="readingMileage" type="number" min="0" step="1" placeholder="Exempelvis 13 200">
+        <div class="unit">Mil</div>
+      </div>
+
+      <button id="addReading" type="button">Registrera avläsning</button>
+    </div>
+
+    <div class="mileage-log">
+      <h2>Historik</h2>
+      <div id="mileageHistory"></div>
     </div>
   </section>
 
@@ -401,7 +579,7 @@ button {
     </div>
 
     <div class="info-box" id="resultInfo">
-      <button class="close-info" onclick="closeInfo('resultInfo')">×</button>
+      <button class="close-info" onclick="closeInfo('resultInfo')" type="button">×</button>
       <strong id="infoTitle"></strong>
       <p id="infoText" style="margin-bottom:0"></p>
     </div>
@@ -461,7 +639,7 @@ button {
     </div>
 
     <div class="info-box" id="scenarioInfo">
-      <button class="close-info" onclick="closeInfo('scenarioInfo')">×</button>
+      <button class="close-info" onclick="closeInfo('scenarioInfo')" type="button">×</button>
       <strong id="scenarioTitle"></strong>
       <p id="scenarioText" style="margin-bottom:0"></p>
     </div>
@@ -526,6 +704,13 @@ const defaults = {
 
 const ids = Object.keys(defaults);
 const storageKey = "fireCalculatorSettingsV2";
+const mileageStorageKey = "fireCalculatorMileageV1";
+
+let mileageData = {
+  purchaseDate: "",
+  purchaseMileage: "",
+  readings: []
+};
 
 function parseMoney(value) {
   return Number(String(value).replace(/[^\d-]/g, "")) || 0;
@@ -812,7 +997,7 @@ function updateChart(result) {
       ctx.stroke();
 
       const age = v.age + month / 12;
-      const label = "FIRE " + formatNumber(age, 1) + " år";
+      const label = "FIRE " + formatNumber(age, 1) + " år;
 
       ctx.setLineDash([]);
       ctx.fillStyle = "#e5ad61";
@@ -971,6 +1156,242 @@ function updateTable(data, v, fireMonth) {
   });
 }
 
+// Körjournal och mätarställningar
+function loadMileageData() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(mileageStorageKey) || "{}"
+    );
+
+    mileageData = {
+      purchaseDate: saved.purchaseDate || "",
+      purchaseMileage: saved.purchaseMileage ?? "",
+      readings: Array.isArray(saved.readings) ? saved.readings : []
+    };
+  } catch (e) {
+    mileageData = {
+      purchaseDate: "",
+      purchaseMileage: "",
+      readings: []
+    };
+  }
+
+  document.getElementById("purchaseDate").value =
+    mileageData.purchaseDate;
+
+  document.getElementById("purchaseMileage").value =
+    mileageData.purchaseMileage;
+
+  document.getElementById("readingDate").value =
+    new Date().toISOString().slice(0, 10);
+
+  renderMileage();
+}
+
+function saveMileageData() {
+  try {
+    localStorage.setItem(
+      mileageStorageKey,
+      JSON.stringify(mileageData)
+    );
+  } catch (e) {
+    alert("Kunde inte spara körjournalen i webbläsaren.");
+  }
+}
+
+function sortedReadings() {
+  return [...mileageData.readings].sort((a, b) =>
+    b.date.localeCompare(a.date)
+  );
+}
+
+function renderMileage() {
+  const purchase = Number(mileageData.purchaseMileage);
+  const readings = sortedReadings();
+
+  const latest = readings.length
+    ? readings[0]
+    : null;
+
+  document.getElementById("purchaseDisplay").textContent =
+    mileageData.purchaseMileage !== ""
+      ? formatNumber(purchase) + " mil"
+      : "–";
+
+  document.getElementById("latestDisplay").textContent =
+    latest
+      ? formatNumber(Number(latest.mileage)) + " mil"
+      : mileageData.purchaseMileage !== ""
+        ? formatNumber(purchase) + " mil"
+        : "–";
+
+  let driven = null;
+
+  if (mileageData.purchaseMileage !== "") {
+    driven = latest
+      ? Number(latest.mileage) - purchase
+      : 0;
+  }
+
+  document.getElementById("drivenDisplay").textContent =
+    driven !== null && driven >= 0
+      ? formatNumber(driven) + " mil"
+      : "–";
+
+  const history = document.getElementById("mileageHistory");
+
+  if (!readings.length) {
+    history.innerHTML =
+      '<div class="empty-log">Inga avläsningar registrerade ännu.</div>';
+    return;
+  }
+
+  const table = document.createElement("table");
+  const thead = document.createElement("thead");
+  const header = document.createElement("tr");
+
+  ["Datum", "Mätarställning", "Kört sedan inköp", ""].forEach(label => {
+    const th = document.createElement("th");
+    th.textContent = label;
+    header.appendChild(th);
+  });
+
+  thead.appendChild(header);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+
+  readings.forEach(reading => {
+    const tr = document.createElement("tr");
+
+    const dateCell = document.createElement("td");
+    dateCell.textContent = reading.date;
+
+    const mileageCell = document.createElement("td");
+    mileageCell.textContent =
+      formatNumber(Number(reading.mileage)) + " mil";
+
+    const drivenCell = document.createElement("td");
+
+    if (mileageData.purchaseMileage !== "") {
+      const distance = Number(reading.mileage) - purchase;
+      drivenCell.textContent = distance >= 0
+        ? formatNumber(distance) + " mil"
+        : "Fel värde";
+    } else {
+      drivenCell.textContent = "–";
+    }
+
+    const actionCell = document.createElement("td");
+    const deleteButton = document.createElement("button");
+
+    deleteButton.type = "button";
+    deleteButton.className = "delete-button";
+    deleteButton.textContent = "Ta bort";
+    deleteButton.addEventListener("click", () => {
+      deleteMileageReading(reading.id);
+    });
+
+    actionCell.appendChild(deleteButton);
+
+    tr.append(dateCell, mileageCell, drivenCell, actionCell);
+    tbody.appendChild(tr);
+  });
+
+  table.appendChild(tbody);
+
+  history.innerHTML = "";
+  history.appendChild(table);
+}
+
+function savePurchaseDetails() {
+  const date = document.getElementById("purchaseDate").value;
+  const mileageInput = document.getElementById("purchaseMileage").value;
+
+  if (mileageInput === "" || Number(mileageInput) < 0) {
+    alert("Ange en giltig mätarställning vid inköp.");
+    return;
+  }
+
+  const purchaseMileage = Number(mileageInput);
+
+  if (
+    mileageData.readings.some(
+      reading => Number(reading.mileage) < purchaseMileage
+    )
+  ) {
+    alert("Inköpsmätarställningen kan inte vara högre än en redan registrerad avläsning.");
+    return;
+  }
+
+  mileageData.purchaseDate = date;
+  mileageData.purchaseMileage = purchaseMileage;
+
+  saveMileageData();
+  renderMileage();
+}
+
+function addMileageReading() {
+  const date = document.getElementById("readingDate").value;
+  const mileageInput = document.getElementById("readingMileage").value;
+
+  if (!date) {
+    alert("Välj ett datum för avläsningen.");
+    return;
+  }
+
+  if (mileageInput === "" || Number(mileageInput) < 0) {
+    alert("Ange en giltig mätarställning.");
+    return;
+  }
+
+  const mileage = Number(mileageInput);
+
+  if (mileageData.purchaseMileage === "") {
+    alert("Registrera först mätarställningen vid inköp.");
+    return;
+  }
+
+  if (mileage < Number(mileageData.purchaseMileage)) {
+    alert("Mätarställningen kan inte vara lägre än vid inköp.");
+    return;
+  }
+
+  const existing = mileageData.readings.find(
+    reading => reading.date === date
+  );
+
+  if (existing) {
+    if (!confirm("Det finns redan en avläsning för detta datum. Vill du ersätta den?")) {
+      return;
+    }
+
+    existing.mileage = mileage;
+  } else {
+    mileageData.readings.push({
+      id: Date.now().toString(),
+      date,
+      mileage
+    });
+  }
+
+  saveMileageData();
+  renderMileage();
+
+  document.getElementById("readingMileage").value = "";
+}
+
+function deleteMileageReading(id) {
+  if (!confirm("Vill du ta bort denna avläsning?")) return;
+
+  mileageData.readings = mileageData.readings.filter(
+    reading => reading.id !== id
+  );
+
+  saveMileageData();
+  renderMileage();
+}
+
 // Resultatförklaringar
 const explanations = {
   fireYears: {
@@ -1046,118 +1467,127 @@ const explanations = {
   }
 };
 
+// Scrollbevarande vid öppning och stängning av resultatpaneler.
+function preserveScroll(callback) {
+  const currentScroll = window.scrollY;
+  callback();
+
+  requestAnimationFrame(() => {
+    window.scrollTo({
+      top: currentScroll,
+      behavior: "instant"
+    });
+  });
+}
+
 // Resultatpaneler: öppna, byt eller stäng.
 document.querySelectorAll(".result").forEach(card => {
   card.addEventListener("click", () => {
-    const key = card.dataset.info;
-    const info = explanations[key];
+    preserveScroll(() => {
+      const key = card.dataset.info;
+      const info = explanations[key];
 
-    if (!info) return;
+      if (!info) return;
 
-    const panel = document.getElementById("resultInfo");
+      const panel = document.getElementById("resultInfo");
 
-    if (
-      panel.classList.contains("visible") &&
-      panel.dataset.activeInfo === key
-    ) {
-      panel.classList.remove("visible");
-      panel.dataset.activeInfo = "";
-      return;
-    }
+      if (
+        panel.classList.contains("visible") &&
+        panel.dataset.activeInfo === key
+      ) {
+        panel.classList.remove("visible");
+        panel.dataset.activeInfo = "";
+        return;
+      }
 
-    document.getElementById("infoTitle").textContent =
-      info.title;
+      document.getElementById("infoTitle").textContent =
+        info.title;
 
-    document.getElementById("infoText").textContent =
-      info.text();
+      document.getElementById("infoText").textContent =
+        info.text();
 
-    panel.dataset.activeInfo = key;
-    panel.classList.add("visible");
+      panel.dataset.activeInfo = key;
+      panel.classList.add("visible");
+    });
   });
 });
 
 // Scenarier: öppna, byt eller stäng.
 document.querySelectorAll(".scenario").forEach(card => {
   card.addEventListener("click", () => {
-    const type = card.dataset.scenario;
-    const v = latestValues;
+    preserveScroll(() => {
+      const type = card.dataset.scenario;
+      const v = latestValues;
 
-    let rate = v.annualReturn;
-    let saving = v.saving;
-    let title = "";
-    let result;
+      let rate = v.annualReturn;
+      let saving = v.saving;
+      let title = "";
+      let result;
 
-    if (type === "low") {
-      rate -= 0.02;
-      title = "2 procentenheter lägre avkastning";
-      result = latestResults.low;
-    } else if (type === "high") {
-      rate += 0.02;
-      title = "2 procentenheter högre avkastning";
-      result = latestResults.high;
-    } else if (type === "save1") {
-      saving += 1000;
-      title = "1 000 kr mer i månadssparande";
-      result = latestResults.save1;
-    } else if (type === "save25") {
-      saving += 2500;
-      title = "2 500 kr mer i månadssparande";
-      result = latestResults.save25;
-    } else if (type === "save5") {
-      saving += 5000;
-      title = "5 000 kr mer i månadssparande";
-      result = latestResults.save5;
-    } else {
-      title = "Grundscenario";
-      result = latestResults;
-    }
+      if (type === "low") {
+        rate -= 0.02;
+        title = "2 procentenheter lägre avkastning";
+        result = latestResults.low;
+      } else if (type === "high") {
+        rate += 0.02;
+        title = "2 procentenheter högre avkastning";
+        result = latestResults.high;
+      } else if (type === "save1") {
+        saving += 1000;
+        title = "1 000 kr mer i månadssparande";
+        result = latestResults.save1;
+      } else if (type === "save25") {
+        saving += 2500;
+        title = "2 500 kr mer i månadssparande";
+        result = latestResults.save25;
+      } else if (type === "save5") {
+        saving += 5000;
+        title = "5 000 kr mer i månadssparande";
+        result = latestResults.save5;
+      } else {
+        title = "Grundscenario";
+        result = latestResults;
+      }
 
-    const fireText = result.fireMonth === null
-      ? "FIRE uppnås inte före 65 års ålder."
-      : "FIRE uppnås efter cirka " +
-        formatNumber(result.fireMonth / 12, 1) +
-        " år, vid " +
-        formatNumber(v.age + result.fireMonth / 12, 1) +
-        " års ålder.";
+      const fireText = result.fireMonth === null
+        ? "FIRE uppnås inte före 65 års ålder."
+        : "FIRE uppnås efter cirka " +
+          formatNumber(result.fireMonth / 12, 1) +
+          " år, vid " +
+          formatNumber(v.age + result.fireMonth / 12, 1) +
+          " års ålder.";
 
-    let assumptions = "";
+      let assumptions = "";
 
-    if (type === "low" || type === "high") {
-      assumptions =
-        "Årlig avkastning: " +
-        formatNumber(rate * 100, 1) +
-        " %. Månadssparandet är oförändrat på " +
-        money(saving) + ". ";
-    } else {
       assumptions =
         "Årlig avkastning: " +
         formatNumber(rate * 100, 1) +
         " %. Månadssparande: " +
         money(saving) + ". ";
-    }
 
-    const panel = document.getElementById("scenarioInfo");
+      const panel = document.getElementById("scenarioInfo");
 
-    if (
-      panel.classList.contains("visible") &&
-      panel.dataset.activeScenario === type
-    ) {
-      panel.classList.remove("visible");
-      panel.dataset.activeScenario = "";
-      return;
-    }
+      if (
+        panel.classList.contains("visible") &&
+        panel.dataset.activeScenario === type
+      ) {
+        panel.classList.remove("visible");
+        panel.dataset.activeScenario = "";
+        return;
+      }
 
-    document.getElementById("scenarioTitle").textContent =
-      title;
+      document.getElementById("scenarioTitle").textContent =
+        title;
 
-    document.getElementById("scenarioText").textContent =
-      assumptions +
-      "Övriga antaganden, såsom inflation och uttagsnivå, är oförändrade. " +
-      fireText +
-      " Jämför med grundscenariot för att se hur stor skillnaden blir.";
+      document.getElementById("scenarioText").textContent =
+        assumptions +
+        "Övriga antaganden, såsom inflation och uttagsnivå, är oförändrade. " +
+        fireText +
+        " Jämför med grundscenariot för att se hur stor skillnaden blir.";
 
-    panel.dataset.activeScenario = type;
-    panel.classList.add("visible");
+      panel.dataset.activeScenario = type;
+      panel.classList.add("visible");
+    });
   });
 });
 
@@ -1215,6 +1645,16 @@ document.getElementById("reset").addEventListener("click", () => {
   calculate();
 });
 
+document.getElementById("savePurchase").addEventListener(
+  "click",
+  savePurchaseDetails
+);
+
+document.getElementById("addReading").addEventListener(
+  "click",
+  addMileageReading
+);
+
 // Starta kalkylatorn.
 loadSettings();
 
@@ -1222,6 +1662,7 @@ document.querySelectorAll(".money").forEach(input => {
   input.value = formatNumber(parseMoney(input.value));
 });
 
+loadMileageData();
 calculate();
 </script>
 </body>

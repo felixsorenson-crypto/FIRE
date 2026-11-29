@@ -118,6 +118,9 @@ button {
   .scenario strong { font-size:14px; }
   .scenario .small { font-size:10px; }
   .chart-wrap { height:240px; }
+
+  table { font-size:11px; }
+  th,td { padding:8px 4px; }
 }
 </style>
 </head>
@@ -266,10 +269,8 @@ button {
           <tr>
             <th>Ålder</th>
             <th>År</th>
-            <th>Kapital</th>
-            <th>Kapital idag</th>
-            <th>FIRE-mål</th>
-            <th>Årsuttag</th>
+            <th>Kapital (t)</th>
+            <th>FIRE-mål (t)</th>
             <th>Månadsuttag</th>
           </tr>
         </thead>
@@ -277,9 +278,9 @@ button {
       </table>
     </div>
     <p class="small">
-      Kapital visas i tusental (t). Års- och månadsuttag beräknas utifrån
-      vald uttagsnivå och respektive års kapital.
-      Den markerade raden visar värdena vid den exakta månaden då du når FIRE-målet.
+      Kapital och FIRE-mål visas i tusental (t).
+      Månadsuttaget beräknas utifrån vald uttagsnivå.
+      Markerad rad visar värdena vid den exakta månaden då du når FIRE.
     </p>
   </section>
 
@@ -651,7 +652,7 @@ function updateTable(data, v, fireMonth) {
 
   rows.forEach(d => {
     const year = d.month / 12;
-    const annualWithdrawal = d.capital * v.withdrawal;
+    const monthlyWithdrawal = d.capital * v.withdrawal / 12;
 
     const tr = document.createElement("tr");
 
@@ -661,10 +662,8 @@ function updateTable(data, v, fireMonth) {
       formatNumber(v.age + year, 0),
       formatNumber(year, 0),
       formatNumber(d.capital / 1000, 0) + " t",
-      formatNumber(d.realCapital / 1000, 0) + " t",
       formatNumber(d.target / 1000, 0) + " t",
-      money(annualWithdrawal),
-      money(annualWithdrawal / 12)
+      money(monthlyWithdrawal)
     ];
 
     cells.forEach(value => {

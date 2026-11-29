@@ -143,11 +143,12 @@ table {
   width:100%;
   table-layout:fixed;
   border-collapse:collapse;
-  font-size:11px;
+  font-size:12px;
+  line-height:1.2;
 }
 
 th,td {
-  padding:8px 3px;
+  padding:6px 2px;
   text-align:right;
   border-bottom:1px solid var(--border);
   white-space:nowrap;
@@ -156,7 +157,8 @@ th,td {
 
 th {
   color:var(--muted);
-  font-weight:600;
+  font-weight:700;
+  font-size:11px;
 }
 
 th:first-child,
@@ -283,12 +285,17 @@ button {
   }
 
   table {
-    font-size:9.5px;
+    font-size:11px;
+    line-height:1.2;
+  }
+
+  th {
+    font-size:10px;
   }
 
   th,td {
-    padding:8px 1px;
-    letter-spacing:-0.3px;
+    padding:6px 1px;
+    letter-spacing:-0.25px;
   }
 }
 </style>
@@ -466,20 +473,20 @@ button {
     <div class="table-wrap">
       <table>
         <colgroup>
-          <col style="width:12%">
-          <col style="width:8%">
+          <col style="width:11%">
+          <col style="width:7%">
           <col style="width:17%">
           <col style="width:17%">
-          <col style="width:23%">
-          <col style="width:23%">
+          <col style="width:24%">
+          <col style="width:24%">
         </colgroup>
 
         <thead>
           <tr>
             <th>Ålder</th>
             <th>År</th>
-            <th>Kapital</th>
-            <th>FIRE-mål</th>
+            <th>Kap.</th>
+            <th>Mål</th>
             <th>Uttag/mån</th>
             <th>Idag/mån</th>
           </tr>
@@ -490,10 +497,10 @@ button {
     </div>
 
     <p class="small">
-      Kapital och FIRE-mål visas i miljoner kronor (M).
-      Månadsuttagen visas i tusental kronor (t).
-      Idag/mån visar månadsuttaget omräknat till dagens penningvärde med hänsyn till inflation.
-      Markerad rad visar värdena när du når FIRE.
+      Kap. och mål visas i miljoner kronor (M).
+      Uttag/mån är det nominella månadsuttaget i tusental kronor (t).
+      Idag/mån visar samma uttag omräknat till dagens penningvärde.
+      Den markerade raden visar när du når FIRE.
     </p>
   </section>
 
@@ -930,11 +937,9 @@ function updateTable(data, v, fireMonth) {
   rows.forEach(d => {
     const year = d.month / 12;
 
-    // Uttag i nominella kronor per månad.
     const monthlyWithdrawal =
       d.capital * v.withdrawal / 12;
 
-    // Inflationsjusterat uttag uttryckt i dagens penningvärde.
     const inflationFactor =
       Math.pow(1 + v.inflation, year);
 
